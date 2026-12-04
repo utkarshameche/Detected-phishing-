@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PhishGuard checks URLs for suspicious phishing indicators using transparent local analysis.">
+  <title>PhishGuard | Smart URL Security</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-icon">⬡</span><span>Phish<span>Guard</span><small>SMART URL SECURITY</small></span></a>
+  <nav><a href="#scanner">Scanner</a><a href="#history">Scan history</a><a href="#learn">Awareness</a><a href="#about">About</a></nav>
+  <a class="top-status" href="#scanner"><i></i> Local protection active</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> YOUR FIRST LINE OF DIGITAL DEFENCE</div>
+      <h1>Stop threats before<br>they <em>reach you.</em></h1>
+      <p>Check suspicious website links with a clear, explainable URL risk analysis. Make smarter decisions before you click.</p>
+      <a class="primary-link" href="#scanner">Scan a website <b>↗</b></a>
+      <div class="trust-line"><span>✓</span> No links opened &nbsp;·&nbsp; No passwords collected &nbsp;·&nbsp; Local analysis</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="shield"><div class="shield-inner">✓</div></div>
+      <div class="float-tag tag-one">⌁ &nbsp; URL ANALYSIS</div><div class="float-tag tag-two">◈ &nbsp; THREAT AWARENESS</div>
+      <div class="glow"></div>
+    </div>
+  </section>
+
+  <section class="stats-grid" aria-label="Scan statistics">
+    <div class="stat-card"><span class="stat-icon blue">⌕</span><div><small>TOTAL SCANS</small><strong id="totalCount">{{ stats.total or 0 }}</strong></div></div>
+    <div class="stat-card"><span class="stat-icon green">✓</span><div><small>SAFE RESULTS</small><strong id="safeCount">{{ stats.safe or 0 }}</strong></div></div>
+    <div class="stat-card"><span class="stat-icon orange">⚠</span><div><small>SUSPICIOUS</small><strong id="suspiciousCount">{{ stats.suspicious or 0 }}</strong></div></div>
+    <div class="stat-card"><span class="stat-icon red">⌑</span><div><small>PHISHING FLAGS</small><strong id="phishingCount">{{ stats.phishing or 0 }}</strong></div></div>
+  </section>
+
+  <section class="scanner-section" id="scanner">
+    <div class="section-heading"><div><div class="eyebrow">URL INTELLIGENCE</div><h2>Scan a website</h2><p>Paste a URL below to inspect common phishing indicators.</p></div><span class="live-pill"><i></i> READY TO SCAN</span></div>
+    <div class="scanner-card">
+      <label for="urlInput">Website URL</label>
+      <div class="input-row"><span class="link-icon">↗</span><input id="urlInput" type="text" placeholder="https://example.com" autocomplete="url" maxlength="2048"><button id="scanBtn" class="scan-btn">Scan website <span>→</span></button></div>
+      <div class="input-hint"><span>ⓘ</span> Enter a full URL or domain. PhishGuard analyses the text only and will never open it.</div>
+      <div class="loader hidden" id="loader"><span></span> Analysing URL patterns…</div>
+      <div class="error-message hidden" id="errorMessage" role="alert"></div>
+    </div>
+    <div id="resultCard" class="result-card hidden" aria-live="polite"></div>
+    <div class="disclaimer"><b>Important:</b> A low-risk result is not a guarantee that a website is safe. This version uses local heuristics and does not query external threat-intelligence databases.</div>
+  </section>
+
+  <section class="history-section" id="history">
+    <div class="section-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recent scan history</h2><p>Your latest URL checks, saved locally in SQLite.</p></div><button class="text-button" id="clearHistory">Clear history ↗</button></div>
+    <div class="table-wrap"><table><thead><tr><th>WEBSITE</th><th>DETECTION</th><th>RISK SCORE</th><th>SCAN DATE</th><th></th></tr></thead>
+      <tbody id="historyBody">
+      {% for item in history %}
+      <tr><td class="url-cell">{{ item.url }}</td><td><span class="status-chip {{ 'safe' if item.status == 'SAFE WEBSITE' else ('suspicious' if item.status == 'SUSPICIOUS WEBSITE' else 'phishing') }}">{{ item.status }}</span></td><td>{{ item.risk_score }}/100</td><td>{{ item.scanned_at[:19].replace('T',' ') }}</td><td><button class="view-btn" data-id="{{ item.id }}">View</button></td></tr>
+      {% else %}
+      <tr class="empty-row"><td colspan="5">No scans yet. Your scan history will appear here.</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+  </section>
+
+  <section class="learn-section" id="learn">
+    <div class="eyebrow">STAY ONE STEP AHEAD</div><h2>Think before <em>you click.</em></h2>
+    <p class="section-intro">A few simple habits can help protect your accounts and personal information.</p>
+    <div class="tips-grid">
+      <article class="tip-card"><span>01</span><div class="tip-icon">⌕</div><h3>Check the domain</h3><p>Look for misspellings, extra words, or unusual domain endings. Attackers often imitate trusted brands.</p></article>
+      <article class="tip-card"><span>02</span><div class="tip-icon">♧</div><h3>Be careful with urgency</h3><p>Unexpected warnings, prizes, and urgent account requests are common social-engineering tactics.</p></article>
+      <article class="tip-card"><span>03</span><div class="tip-icon">▣</div><h3>Verify independently</h3><p>Visit an organisation through its official app or a known bookmark instead of a message link.</p></article>
+    </div>
+  </section>
+
+  <section class="about-section" id="about"><div><div class="eyebrow">ABOUT THE PROJECT</div><h2>Security through <em>clarity.</em></h2></div><p>PhishGuard is an educational cybersecurity project that demonstrates URL validation, explainable risk scoring, Flask APIs, and SQLite scan history. It is designed to help users recognise warning signs—not to replace professional security tools.</p></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-icon">⬡</span><span>Phish<span>Guard</span><small>SMART URL SECURITY</small></span></a><p>Built for cybersecurity awareness · Educational project</p><a href="#scanner">Back to scanner ↑</a></footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
